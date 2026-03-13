@@ -1,39 +1,58 @@
-import { useState, useEffect } from "react";
-import type { User, UserFormData } from "../types/user";
+import { useState } from "react";
+import type { User, UserFormData } from "@/types/user";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 interface Props {
+  open: boolean;
   onSubmit: (data: UserFormData) => void;
   userToEdit?: User | null;
   onCancel: () => void;
 }
 
-export default function UserForm({ onSubmit, userToEdit, onCancel }: Props) {
-  const [form, setForm] = useState<UserFormData>({
-    name: "",
-    email: "",
-    gender: "",
-    status: "",
-  });
-  const [errors, setErrors] = useState({
-    name: "",
-    email: "",
-    gender: "",
-    status: "",
-  });
+const emptyForm: UserFormData = { name: "", email: "", gender: "", status: "" };
+const emptyErrors = { name: "", email: "", gender: "", status: "" };
 
-  useEffect(() => {
-    if (userToEdit) {
-      setForm({
-        name: userToEdit.name,
-        email: userToEdit.email,
-        gender: userToEdit.gender,
-        status: userToEdit.status,
-      });
+function getInitialForm(user?: User | null): UserFormData {
+  if (!user) return { ...emptyForm };
+  return {
+    name: user.name,
+    email: user.email,
+    gender: user.gender,
+    status: user.status,
+  };
+}
+
+export default function UserForm({ open, onSubmit, userToEdit, onCancel }: Props) {
+  const [form, setForm] = useState<UserFormData>(() => getInitialForm(userToEdit));
+  const [errors, setErrors] = useState({ ...emptyErrors });
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if (isOpen) {
+      setForm(getInitialForm(userToEdit));
+      setErrors({ ...emptyErrors });
+    } else {
+      onCancel();
     }
-  }, [userToEdit]);
+  };
 
   const validate = (): boolean => {
-    const e = { name: "", email: "", gender: "", status: "" };
+    const e = { ...emptyErrors };
     let ok = true;
 
     if (!form.name.trim()) {
@@ -57,12 +76,6 @@ export default function UserForm({ onSubmit, userToEdit, onCancel }: Props) {
     return ok;
   };
 
-  const handleChange = (
-    ev: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    setForm({ ...form, [ev.target.name]: ev.target.value });
-  };
-
   const handleSubmit = (ev: React.FormEvent) => {
     ev.preventDefault();
     if (validate()) {
@@ -71,57 +84,87 @@ export default function UserForm({ onSubmit, userToEdit, onCancel }: Props) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <h2>{userToEdit ? "Editar" : "Crear"} Usuario</h2>
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Nombre</label>
-            <input name="name" value={form.name} onChange={handleChange} />
-            {errors.name && <span className="error">{errors.name}</span>}
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-106.25">
+        <DialogHeader>
+          <DialogTitle>
+            {userToEdit ? "Editar" : "Crear"} Usuario
+          </DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">Nombre</Label>
+            <Input
+              id="name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+            {errors.name && (
+              <p className="text-sm text-destructive">{errors.name}</p>
+            )}
           </div>
 
-          <div className="form-group">
-            <label>Email</label>
-            <input
-              name="email"
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
               type="email"
               value={form.email}
-              onChange={handleChange}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
-            {errors.email && <span className="error">{errors.email}</span>}
+            {errors.email && (
+              <p className="text-sm text-destructive">{errors.email}</p>
+            )}
           </div>
 
-          <div className="form-group">
-            <label>Genero</label>
-            <select name="gender" value={form.gender} onChange={handleChange}>
-              <option value="">Seleccionar</option>
-              <option value="male">Masculino</option>
-              <option value="female">Femenino</option>
-            </select>
-            {errors.gender && <span className="error">{errors.gender}</span>}
+          <div className="space-y-2">
+            <Label>Genero</Label>
+            <Select
+              value={form.gender || undefined}
+              onValueChange={(v) => setForm({ ...form, gender: v ?? "" })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Seleccionar" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="male">Masculino</SelectItem>
+                <SelectItem value="female">Femenino</SelectItem>
+              </SelectContent>
+            </Select>
+            {errors.gender && (
+              <p className="text-sm text-destructive">{errors.gender}</p>
+            )}
           </div>
 
-          <div className="form-group">
-            <label>Estado</label>
-            <select name="status" value={form.status} onChange={handleChange}>
-              <option value="">Seleccionar</option>
-              <option value="active">Activo</option>
-              <option value="inactive">Inactivo</option>
-            </select>
-            {errors.status && <span className="error">{errors.status}</span>}
+          <div className="space-y-2">
+            <Label>Estado</Label>
+            <Select
+              value={form.status || undefined}
+              onValueChange={(v) => setForm({ ...form, status: v ?? "" })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Seleccionar" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">Activo</SelectItem>
+                <SelectItem value="inactive">Inactivo</SelectItem>
+              </SelectContent>
+            </Select>
+            {errors.status && (
+              <p className="text-sm text-destructive">{errors.status}</p>
+            )}
           </div>
 
-          <div className="form-actions">
-            <button type="button" className="btn-cancel" onClick={onCancel}>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onCancel}>
               Cancelar
-            </button>
-            <button type="submit" className="btn-submit">
+            </Button>
+            <Button type="submit">
               {userToEdit ? "Actualizar" : "Crear"}
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,7 +1,22 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import type { User, UserFormData } from "../types/user";
-import { fetchUsersFromAPI } from "../services/api";
+import type { User, UserFormData } from "@/types/user";
+import { fetchUsersFromAPI } from "@/services/api";
+
+const STORAGE_KEY = "user-storage";
+
+function loadFromStorage(): User[] {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (data) return JSON.parse(data) as User[];
+  } catch {
+    /* ignore */
+  }
+  return [];
+}
+
+function saveToStorage(users: User[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+}
 
 interface UserStore {
   users: User[];
@@ -14,59 +29,53 @@ interface UserStore {
   resetUsers: () => Promise<void>;
 }
 
-export const useUserStore = create<UserStore>()(
-  persist(
-    (set, get) => ({
-      users: [],
-      loading: false,
-      error: null,
+export const useUserStore = create<UserStore>((set, get) => ({
+  users: loadFromStorage(),
+  loading: false,
+  error: null,
 
-      fetchUsers: async () => {
-        if (get().users.length > 0) return;
-        set({ loading: true, error: null });
-        try {
-          const users = await fetchUsersFromAPI();
-          set({ users, loading: false });
-        } catch {
-          set({ error: "Error al cargar usuarios", loading: false });
-        }
-      },
-
-      addUser: (data: UserFormData) => {
-        const newUser: User = {
-          id: Date.now(),
-          ...data,
-        };
-        set((state) => ({ users: [newUser, ...state.users] }));
-      },
-
-      updateUser: (id: number, data: UserFormData) => {
-        set((state) => ({
-          users: state.users.map((user) =>
-            user.id === id ? { ...user, ...data } : user
-          ),
-        }));
-      },
-
-      deleteUser: (id: number) => {
-        set((state) => ({
-          users: state.users.filter((user) => user.id !== id),
-        }));
-      },
-
-      resetUsers: async () => {
-        set({ users: [], loading: true, error: null });
-        try {
-          const users = await fetchUsersFromAPI();
-          set({ users, loading: false });
-        } catch {
-          set({ error: "Error al recargar usuarios", loading: false });
-        }
-      },
-    }),
-    {
-      name: "user-storage",
-      partialize: (state) => ({ users: state.users }),
+  fetchUsers: async () => {
+    if (get().users.length > 0) return;
+    set({ loading: true, error: null });
+    try {
+      const users = await fetchUsersFromAPI();
+      saveToStorage(users);
+      set({ users, loading: false });
+    } catch {
+      set({ error: "Error al cargar usuarios", loading: false });
     }
-  )
-);
+  },
+
+  addUser: (data: UserFormData) => {
+    const newUser: User = { id: Date.now(), ...data };
+    const updated = [newUser, ...get().users];
+    saveToStorage(updated);
+    set({ users: updated });
+  },
+
+  updateUser: (id: number, data: UserFormData) => {
+    const updated = get().users.map((user) =>
+      user.id === id ? { ...user, ...data } : user
+    );
+    saveToStorage(updated);
+    set({ users: updated });
+  },
+
+  deleteUser: (id: number) => {
+    const updated = get().users.filter((user) => user.id !== id);
+    saveToStorage(updated);
+    set({ users: updated });
+  },
+
+  resetUsers: async () => {
+    localStorage.removeItem(STORAGE_KEY);
+    set({ users: [], loading: true, error: null });
+    try {
+      const users = await fetchUsersFromAPI();
+      saveToStorage(users);
+      set({ users, loading: false });
+    } catch {
+      set({ error: "Error al recargar usuarios", loading: false });
+    }
+  },
+}));

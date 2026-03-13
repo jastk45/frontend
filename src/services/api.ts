@@ -1,4 +1,4 @@
-import type { User } from "../types/user";
+import type { User } from "@/types/user";
 
 const API_URL = "https://gorest.co.in/public/v2/users";
 
