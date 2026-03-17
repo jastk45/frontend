@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logiztik - Dashboard</title>
+    <!-- Bootstrap 4 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background-color: #000;
+            padding: 10px 20px;
+        }
+        .navbar-custom .navbar-brand {
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        .navbar-custom .navbar-brand span {
+            color: #84bd00;
+        }
+        .navbar-custom .nav-link {
+            color: #fff !important;
+        }
+
+        /* Dashboard grid */
+        .dashboard-container {
+            padding: 30px 15px;
+        }
+
+        .module-card {
+            text-align: center;
+            padding: 15px 10px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 12px;
+        }
+        .module-card:hover {
+            background: #fff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        .module-card:hover .module-icon {
+            background: #fff;
+            box-shadow: none;
+            border-color: #84bd00;
+        }
+        .module-card:hover .module-icon i {
+            color: #6a9800;
+        }
+        .module-card:hover .module-name {
+            color: #5a8200;
+        }
+
+        /* Wrapper: contains the two rotating rings */
+        .module-icon-wrapper {
+            position: relative;
+            width: 88px;
+            height: 88px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Outer ring */
+        .module-icon-wrapper::before,
+        .module-icon-wrapper::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid #84bd00;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .module-icon-wrapper::before {
+            inset: 0;
+        }
+        .module-icon-wrapper::after {
+            inset: 5px;
+        }
+        .module-card:hover .module-icon-wrapper::before {
+            opacity: 1;
+            border-color: #84bd00 #84bd00 transparent transparent;
+            animation: spin-cw 1.8s linear infinite;
+        }
+        .module-card:hover .module-icon-wrapper::after {
+            opacity: 1;
+            border-color: transparent transparent #84bd00 #84bd00;
+            animation: spin-ccw 1.8s linear infinite;
+        }
+
+        @keyframes spin-cw {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spin-ccw {
+            to { transform: rotate(-360deg); }
+        }
+
+        .module-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e6e6e6, #ffffff);
+            box-shadow: 4px 4px 10px #d1d1d1, -4px -4px 10px #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+        .module-icon i {
+            font-size: 2rem;
+            color: #84bd00;
+            transition: color 0.3s ease;
+        }
+
+        .module-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            line-height: 1.3;
+            min-height: 2.6em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s ease;
+        }
+
+        /* User dropdown */
+        .user-menu .btn {
+            color: #fff;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <a class="navbar-brand" href="#">
+            Logiztik <span>Alliance</span> Group
+        </a>
+        <div class="ml-auto d-flex align-items-center user-menu">
+            <span class="text-white mr-3 d-none d-md-inline">Bienvenido, Usuario</span>
+            <div class="dropdown">
+                <button class="btn dropdown-toggle" type="button" data-toggle="dropdown">
+                    <i class="fas fa-user-circle fa-lg"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <a class="dropdown-item" href="#"><i class="fas fa-user mr-2"></i>Mi Perfil</a>
+                    <a class="dropdown-item" href="#"><i class="fas fa-cog mr-2"></i>Configuración</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt mr-2"></i>Cerrar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard -->
+    <div class="container-fluid dashboard-container">
+        <div class="row" id="modules-grid">
+            <!-- Modules will be injected by JS -->
+        </div>
+    </div>
+
+    <!-- jQuery & Bootstrap 4 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Module definitions
+        var modules = [
+            { name: "Inteligencia de Negocio", icon: "fa-chart-line" },
+            { name: "Clientes Interno", icon: "fa-users" },
+            { name: "Carrier Performance", icon: "fa-plane" },
+            { name: "Usuarios Web", icon: "fa-globe" },
+            { name: "Operaciones UIO", icon: "fa-cogs" },
+            { name: "Operaciones Destino", icon: "fa-map-marker-alt" },
+            { name: "Busqueda de Leads", icon: "fa-search" },
+            { name: "Servicio al Cliente", icon: "fa-headset" },
+            { name: "Informacion de Mercado", icon: "fa-chart-bar" },
+            { name: "Busqueda de Consignatarios", icon: "fa-address-book" },
+            { name: "Gerencial", icon: "fa-briefcase" },
+            { name: "KG Nuevos", icon: "fa-weight-hanging" },
+            { name: "Informacion MIA", icon: "fa-info-circle" },
+            { name: "Importaciones Comercial", icon: "fa-ship" },
+            { name: "Informacion de Mercado Colombia", icon: "fa-flag" },
+            { name: "Busqueda de Leads Colombia", icon: "fa-search-plus" },
+            { name: "Resumen", icon: "fa-file-alt" },
+            { name: "Reporte Esprit", icon: "fa-file-invoice" },
+            { name: "Comercial", icon: "fa-handshake" },
+            { name: "KPI Inventario", icon: "fa-boxes" },
+            { name: "KPI Recepcion", icon: "fa-dolly" },
+            { name: "KPI Loading", icon: "fa-truck-loading" },
+            { name: "Reclamos", icon: "fa-exclamation-triangle" },
+            { name: "KPI Despacho", icon: "fa-shipping-fast" },
+            { name: "Usuarios Sistema", icon: "fa-user-cog" },
+            { name: "Resumen del Año", icon: "fa-calendar-alt" },
+            { name: "Carrier Performance Destino", icon: "fa-plane-arrival" },
+            { name: "Clientes Sucursal", icon: "fa-building" },
+            { name: "Dashboard Prueba", icon: "fa-tachometer-alt" },
+            { name: "Dashboard Prueba 2", icon: "fa-chart-pie" },
+            { name: "Gerencial 2", icon: "fa-briefcase" },
+            { name: "Pzas No Escaneadas", icon: "fa-barcode" },
+            { name: "DSH Pruebas", icon: "fa-flask" },
+            { name: "Pzas Recibidas - Bodega", icon: "fa-warehouse" },
+            { name: "Usuarios Sistema 2 ODS", icon: "fa-users-cog" },
+            { name: "Tabla Guia Ecuapass", icon: "fa-table" },
+            { name: "Test2 Reservas Historico", icon: "fa-history" },
+            { name: "Prueba Reservas", icon: "fa-bookmark" },
+            { name: "Cumplimiento Aerolíneas", icon: "fa-check-circle" },
+            { name: "Ecuapass", icon: "fa-passport" },
+            { name: "Capacitacion", icon: "fa-graduation-cap" },
+            { name: "Pricing", icon: "fa-dollar-sign" },
+            { name: "KPI IN", icon: "fa-sign-in-alt" },
+            { name: "Prueba AMS", icon: "fa-vial" }
+        ];
+
+        // Render modules
+        $(document).ready(function() {
+            var $grid = $('#modules-grid');
+
+            $.each(modules, function(index, mod) {
+                var card = '' +
+                    '<div class="col-6 col-sm-4 col-md-3 col-lg-2">' +
+                        '<div class="module-card">' +
+                            '<div class="module-icon-wrapper">' +
+                                '<div class="module-icon">' +
+                                    '<i class="fas ' + mod.icon + '"></i>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="module-name">' + mod.name + '</div>' +
+                        '</div>' +
+                    '</div>';
+                $grid.append(card);
+            });
+
+            // Click handler
+            $('.module-card').on('click', function() {
+                var name = $(this).find('.module-name').text();
+                alert('Módulo: ' + name);
+            });
+        });
+    </script>
+</body>
+</html>
