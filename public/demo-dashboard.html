@@ -137,6 +137,81 @@
             transition: color 0.3s ease;
         }
 
+        /* View toggle button */
+        .view-toggle {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+        .view-toggle .btn {
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #666;
+            padding: 6px 12px;
+            margin-left: 5px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .view-toggle .btn.active {
+            background: #84bd00;
+            border-color: #84bd00;
+            color: #fff;
+        }
+
+        /* List view */
+        .list-view .col-6 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        .list-view .module-card {
+            display: flex;
+            align-items: center;
+            text-align: left;
+            padding: 10px 20px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .list-view .module-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            margin: 0 15px 0 0;
+            flex-shrink: 0;
+        }
+        .list-view .module-icon-wrapper::before,
+        .list-view .module-icon-wrapper::after {
+            display: none;
+        }
+        .list-view .module-card:hover .module-icon-wrapper::before,
+        .list-view .module-card:hover .module-icon-wrapper::after {
+            display: block;
+        }
+        .list-view .module-icon {
+            width: 36px;
+            height: 36px;
+        }
+        .list-view .module-icon i {
+            font-size: 1.1rem;
+        }
+        .list-view .module-name {
+            min-height: auto;
+            font-size: 0.85rem;
+            justify-content: flex-start;
+        }
+        .list-view .module-card::after {
+            content: '\f054';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            margin-left: auto;
+            color: #ccc;
+            font-size: 0.75rem;
+            transition: color 0.3s ease;
+        }
+        .list-view .module-card:hover::after {
+            color: #84bd00;
+        }
+
         /* User dropdown */
         .user-menu .btn {
             color: #fff;
@@ -169,6 +244,15 @@
 
     <!-- Dashboard -->
     <div class="container-fluid dashboard-container">
+        <div class="view-toggle">
+            <input type="text" id="filter-input" class="form-control form-control-sm" placeholder="Buscar modulo..." style="max-width: 250px; border-radius: 8px;">
+            <button class="btn active" id="btn-grid" title="Vista iconos">
+                <i class="fas fa-th"></i>
+            </button>
+            <button class="btn" id="btn-list" title="Vista lista">
+                <i class="fas fa-list"></i>
+            </button>
+        </div>
         <div class="row" id="modules-grid">
             <!-- Modules will be injected by JS -->
         </div>
@@ -231,6 +315,11 @@
         $(document).ready(function() {
             var $grid = $('#modules-grid');
 
+            // Ordenar alfabéticamente
+            modules.sort(function(a, b) {
+                return a.name.localeCompare(b.name, 'es');
+            });
+
             $.each(modules, function(index, mod) {
                 var card = '' +
                     '<div class="col-6 col-sm-4 col-md-3 col-lg-2">' +
@@ -247,9 +336,30 @@
             });
 
             // Click handler
-            $('.module-card').on('click', function() {
+            $grid.on('click', '.module-card', function() {
                 var name = $(this).find('.module-name').text();
                 alert('Módulo: ' + name);
+            });
+
+            // Toggle vista
+            $('#btn-grid').on('click', function() {
+                $grid.removeClass('list-view');
+                $(this).addClass('active');
+                $('#btn-list').removeClass('active');
+            });
+            $('#btn-list').on('click', function() {
+                $grid.addClass('list-view');
+                $(this).addClass('active');
+                $('#btn-grid').removeClass('active');
+            });
+
+            // Filtro
+            $('#filter-input').on('input', function() {
+                var query = $(this).val().toLowerCase();
+                $grid.children().each(function() {
+                    var name = $(this).find('.module-name').text().toLowerCase();
+                    $(this).toggle(name.indexOf(query) !== -1);
+                });
             });
         });
     </script>
